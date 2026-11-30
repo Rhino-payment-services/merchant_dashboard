@@ -282,6 +282,26 @@ export function isDebitLikeTransaction(txn: TransactionLike | null | undefined):
   );
 }
 
+/** PROCESSING + AMBIGUOUS = funds held pending partner verification (do not retry). */
+export function isAmbiguousSuspenseTransaction(
+  txn: TransactionLike | null | undefined,
+): boolean {
+  if (!txn || String(txn.status || '').toUpperCase() !== 'PROCESSING') {
+    return false;
+  }
+  const meta = (txn.metadata ?? {}) as Record<string, unknown>;
+  return meta.outcomeClass === 'AMBIGUOUS' || !!meta.ambiguousAt;
+}
+
+export function getMerchantStatusDisplayLabel(
+  txn: TransactionLike | null | undefined,
+): string {
+  if (isAmbiguousSuspenseTransaction(txn)) {
+    return 'Suspense';
+  }
+  return String(txn?.status || 'Unknown');
+}
+
 /** Aggregate merchant transaction stats consistently across dashboard and transactions pages. */
 export function computeMerchantTransactionSummary(
   transactions: TransactionLike[],
