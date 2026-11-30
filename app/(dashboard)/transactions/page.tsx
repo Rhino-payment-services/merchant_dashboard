@@ -42,12 +42,14 @@ import { canViewTransactions } from '@/lib/utils/permissions';
 import {
   formatTransactionCharges,
   formatTransactionNetAmount,
+  getMerchantStatusDisplayLabel,
   getTransactionDescriptionDisplay,
   getTransactionFeeAmount,
   getTransactionNetAmount,
   getTransactionReceiverParty,
   getTransactionSenderParty,
   getTransactionTypeDisplay,
+  isAmbiguousSuspenseTransaction,
   isEventLedgerTransaction,
   matchesTransactionStatusFilter,
 } from '@/lib/utils/transaction-display';
@@ -1299,7 +1301,15 @@ export default function TransactionsPage() {
                 minute: '2-digit',
               });
             };
+            const isSuspense = isAmbiguousSuspenseTransaction(txn);
             const getStatusBadge = (status: string) => {
+              if (isSuspense) {
+                return (
+                  <Badge className="bg-amber-100 text-amber-900 border-amber-300">
+                    Suspense
+                  </Badge>
+                );
+              }
               const statusColors: Record<string, string> = {
                 SUCCESS: 'bg-green-100 text-green-800 border-green-200',
                 COMPLETED: 'bg-green-100 text-green-800 border-green-200',
@@ -1322,6 +1332,8 @@ export default function TransactionsPage() {
                     ? 'bg-green-50 border-green-200'
                     : txn.status === 'FAILED'
                     ? 'bg-red-50 border-red-200'
+                    : isSuspense
+                    ? 'bg-amber-50 border-amber-300'
                     : txn.status === 'PENDING' || txn.status === 'PROCESSING'
                     ? 'bg-yellow-50 border-yellow-200'
                     : 'bg-gray-50 border-gray-200'
@@ -1331,6 +1343,8 @@ export default function TransactionsPage() {
                       <CheckCircle className="h-8 w-8 text-green-600" />
                     ) : txn.status === 'FAILED' ? (
                       <XCircle className="h-8 w-8 text-red-600" />
+                    ) : isSuspense ? (
+                      <AlertTriangle className="h-8 w-8 text-amber-600" />
                     ) : (
                       <Clock className="h-8 w-8 text-yellow-600" />
                     )}
@@ -1340,21 +1354,27 @@ export default function TransactionsPage() {
                           ? 'text-green-900'
                           : txn.status === 'FAILED'
                           ? 'text-red-900'
+                          : isSuspense
+                          ? 'text-amber-900'
                           : 'text-yellow-900'
                       }`}>
-                        Transaction {txn.status === 'SUCCESS' || txn.status === 'COMPLETED' ? 'Completed' : txn.status === 'FAILED' ? 'Failed' : txn.status}
+                        Transaction {txn.status === 'SUCCESS' || txn.status === 'COMPLETED' ? 'Completed' : txn.status === 'FAILED' ? 'Failed' : isSuspense ? 'Suspense' : txn.status}
                       </h3>
                       <p className={`text-sm ${
                         txn.status === 'SUCCESS' || txn.status === 'COMPLETED'
                           ? 'text-green-700'
                           : txn.status === 'FAILED'
                           ? 'text-red-700'
+                          : isSuspense
+                          ? 'text-amber-800'
                           : 'text-yellow-700'
                       }`}>
                         {txn.status === 'SUCCESS' || txn.status === 'COMPLETED'
                           ? 'This transaction was processed successfully'
                           : txn.status === 'FAILED'
                           ? 'This transaction could not be completed'
+                          : isSuspense
+                          ? 'Funds held pending verification — please do not retry until this is resolved'
                           : 'This transaction is being processed'}
                       </p>
                     </div>
