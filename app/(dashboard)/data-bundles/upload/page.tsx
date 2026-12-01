@@ -323,7 +323,7 @@ export default function DataBundlesUploadPage() {
             <p className="text-xs text-gray-500">
               {anyPageBundle
                 ? 'Data rows with an empty Bundle get the bundle chosen for their network. A Bundle typed on a row overrides it. Airtime rows are not affected.'
-                : 'Each data row needs a Bundle: pick one from the template list or type the type and price, e.g. Daily 2000. Airtime rows need an Amount instead.'}
+                : 'Each data row needs a Bundle: pick one from the template list or type the type and price, e.g. Daily 2000 or NonExpiry 5000. Airtime rows need an Amount instead.'}
             </p>
           </div>
 

@@ -176,9 +176,9 @@ export function detectNetwork(phone: string): DataBundleNetwork | null {
   return null;
 }
 
-const VALIDITY_ORDER = ['Day', 'Week', 'Month'];
+const VALIDITY_ORDER = ['Day', 'Week', 'Month', 'NonExpiry'];
 
-/** Active products split by network, each sorted Daily, Weekly, Monthly then by price. */
+/** Active products split by network, each sorted Daily → Weekly → Monthly → NonExpiry then by price. */
 export function productsByNetwork<
   T extends { network: string; validity: string; price: string },
 >(products: T[]): Record<DataBundleNetwork, T[]> {
