@@ -38,6 +38,7 @@ import {
   productTypeOf,
   ROW_STATUS_META,
   type RowStatus,
+  validityLabel,
 } from '@/lib/utils/data-bundles';
 import { useDataBundleAccessContext } from '../../_components/DataBundleAccessContext';
 import { ReviewBatchDialog } from '../../_components/ReviewBatchDialog';
@@ -402,7 +403,7 @@ export default function DataBundleBatchDetailPage() {
                           {r.unit && productTypeOf(r) === 'DATA_BUNDLE' && (
                             <div className="text-xs text-gray-500">
                               {r.quantity}
-                              {r.unit} / {r.validity}
+                              {r.unit} / {validityLabel(r.validity)}
                             </div>
                           )}
                         </TableCell>

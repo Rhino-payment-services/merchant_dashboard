@@ -47,6 +47,7 @@ import {
   networkLabel,
   precheckUploadFile,
   productsByNetwork,
+  validityLabel,
 } from '@/lib/utils/data-bundles';
 import { useDataBundleAccessContext } from '../_components/DataBundleAccessContext';
 import {
@@ -279,7 +280,7 @@ export default function DataBundlesUploadPage() {
               anything, and the batch goes to a checker for approval.
             </CardDescription>
           </div>
-          <Button variant="outline" onClick={downloadTemplate} disabled={downloading}>
+          <Button onClick={downloadTemplate} disabled={downloading}>
             {downloading ? (
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
             ) : (
@@ -506,7 +507,8 @@ export default function DataBundlesUploadPage() {
                           {r.bundleCode && (
                             <div className="text-xs text-gray-500">
                               {r.quantity}
-                              {r.unit} {r.validity && `/ ${r.validity}`}
+                              {r.unit}{' '}
+                              {r.validity && `/ ${validityLabel(r.validity)}`}
                             </div>
                           )}
                         </TableCell>
