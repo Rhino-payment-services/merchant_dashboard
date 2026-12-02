@@ -176,9 +176,23 @@ export function detectNetwork(phone: string): DataBundleNetwork | null {
   return null;
 }
 
-const VALIDITY_ORDER = ['Day', 'Week', 'Month'];
+const VALIDITY_ORDER = ['Day', 'Week', 'Month', 'NonExpiry'];
 
-/** Active products split by network, each sorted Daily, Weekly, Monthly then by price. */
+const VALIDITY_LABELS: Record<string, string> = {
+  Day: 'Daily',
+  Week: 'Weekly',
+  Month: 'Monthly',
+  NonExpiry: 'No Expiry',
+  Freedom: 'No Expiry', // legacy seed token before AT confirmed NonExpiry
+};
+
+/** Customer-facing validity label (NonExpiry → No Expiry). */
+export function validityLabel(validity: string | null | undefined): string {
+  if (!validity) return '';
+  return VALIDITY_LABELS[validity] ?? validity;
+}
+
+/** Active products split by network, each sorted Daily → Weekly → Monthly → No Expiry then by price. */
 export function productsByNetwork<
   T extends { network: string; validity: string; price: string },
 >(products: T[]): Record<DataBundleNetwork, T[]> {

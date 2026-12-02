@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/table';
 import { Loader2, RotateCcw } from 'lucide-react';
 import { useDataBundleBatches, useFailedRecords, useRetryRecords } from '@/lib/hooks/useDataBundles';
-import { formatDateTime, productTypeOf } from '@/lib/utils/data-bundles';
+import { formatDateTime, productTypeOf, validityLabel } from '@/lib/utils/data-bundles';
 import { useDataBundleAccessContext } from '../_components/DataBundleAccessContext';
 import {
   Pagination,
@@ -241,7 +241,7 @@ export default function DataBundleFailedRecordsPage() {
                         {productTypeOf(r) === 'DATA_BUNDLE' && (
                           <div className="text-xs text-gray-500">
                             {r.quantity}
-                            {r.unit} / {r.validity}
+                            {r.unit} / {validityLabel(r.validity)}
                           </div>
                         )}
                       </TableCell>

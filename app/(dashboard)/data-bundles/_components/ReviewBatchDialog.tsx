@@ -23,7 +23,7 @@ import {
 import { Loader2 } from 'lucide-react';
 import type { DataBundleBatch } from '@/lib/api/data-bundles.api';
 import { useApproveBatch, useDataBundleRows, useRejectBatch } from '@/lib/hooks/useDataBundles';
-import { formatDateTime, formatUgx, productTypeOf } from '@/lib/utils/data-bundles';
+import { formatDateTime, formatUgx, productTypeOf, validityLabel } from '@/lib/utils/data-bundles';
 import {
   Pagination,
   ProductTypeBadge,
@@ -151,7 +151,7 @@ export function ReviewBatchDialog({
                     {productTypeOf(r) === 'DATA_BUNDLE' && (
                       <div className="text-xs text-gray-500">
                         {r.quantity}
-                        {r.unit} / {r.validity}
+                        {r.unit} / {validityLabel(r.validity)}
                       </div>
                     )}
                   </TableCell>
