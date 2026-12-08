@@ -23,10 +23,21 @@ import {
   type MerchantLoginOptions,
 } from '@/lib/auth/merchantPortalAuth';
 import Link from 'next/link';
+import { fetchMerchantSelfOnboardEnabled } from '@/lib/auth/merchantSelfOnboard';
 
 function LoginContent() {
   useEffect(() => {
     document.title = 'Login - RukaPay Merchant';
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchMerchantSelfOnboardEnabled().then((enabled) => {
+      if (!cancelled) setSelfOnboardEnabled(enabled);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -48,6 +59,7 @@ function LoginContent() {
     password: ''
   });
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<'phone' | 'pin' | 'email' | 'password', string>>>({});
+  const [selfOnboardEnabled, setSelfOnboardEnabled] = useState(false);
 
   const pinRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -480,12 +492,14 @@ function LoginContent() {
         </TabsContent>
       </Tabs>
 
-      <p className="mt-8 border-t border-slate-100 pt-6 text-center text-sm text-slate-500">
-        Don&apos;t have an account?{' '}
-        <Link href="/auth/signup" className={authLinkClass}>
-          Create an account
-        </Link>
-      </p>
+      {selfOnboardEnabled ? (
+        <p className="mt-8 border-t border-slate-100 pt-6 text-center text-sm text-slate-500">
+          Don&apos;t have an account?{' '}
+          <Link href="/auth/signup" className={authLinkClass}>
+            Create an account
+          </Link>
+        </p>
+      ) : null}
     </AuthShell>
   );
 }
