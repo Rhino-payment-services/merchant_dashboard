@@ -19,6 +19,7 @@ import { toast } from 'sonner'
 import { API_URL } from '@/lib/config'
 import { cn, normalizePhoneForSearch } from '@/lib/utils'
 import Link from 'next/link'
+import { fetchMerchantSelfOnboardEnabled } from '@/lib/auth/merchantSelfOnboard'
 
 interface SignupFormData {
   // Personal Information
@@ -86,6 +87,7 @@ function SignupContent() {
   const [isLookingUp, setIsLookingUp] = useState(false)
   const [searchBy, setSearchBy] = useState<'phone' | 'email'>('phone')
   const [lookupError, setLookupError] = useState<string>()
+  const [selfOnboardAllowed, setSelfOnboardAllowed] = useState<boolean | null>(null)
   const [formData, setFormData] = useState<SignupFormData>({
     firstName: '',
     lastName: '',
@@ -106,6 +108,25 @@ function SignupContent() {
   useEffect(() => {
     document.title = 'Sign Up - RukaPay Merchant'
   }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    fetchMerchantSelfOnboardEnabled().then((enabled) => {
+      if (cancelled) return
+      if (!enabled) {
+        router.replace('/auth/login')
+        return
+      }
+      setSelfOnboardAllowed(true)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [router])
+
+  if (selfOnboardAllowed !== true) {
+    return <AuthLoading />
+  }
 
   const handleChange = (field: keyof SignupFormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }))
