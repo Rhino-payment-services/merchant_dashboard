@@ -27,7 +27,7 @@ export function confirmMerchantPaymentOtp(): Promise<string> {
 /** Attach an OTP to a merchant debit. Top-ups that pull from a phone are skipped. */
 export async function withMerchantPaymentOtp<T extends Record<string, any>>(
   data: T,
-): Promise<T> {
+): Promise<T & { otp?: string }> {
   const mode = String(data.mode || data.transactionType || '')
   if (INBOUND_MODES.has(mode) || data.otp) return data
   const otp = await confirmMerchantPaymentOtp()
