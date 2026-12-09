@@ -1,4 +1,5 @@
 import apiClient from './client'
+import { withMerchantPaymentOtp } from '@/components/auth/MerchantPaymentOtpDialog'
 import { resolveAirtimeMnoProvider } from '@/lib/utils'
 import {
   applyValidatedBillArea,
@@ -197,8 +198,13 @@ export const processSinglePayment = async (paymentData: SinglePaymentDto, userId
     }
 
     // Transform SinglePaymentDto to match backend UnifiedTransactionDto
+    const paymentOtp = await withMerchantPaymentOtp({
+      mode: enriched.mode,
+      channel: 'MERCHANT_PORTAL',
+    })
     const processData = {
       mode: enriched.mode,
+      otp: paymentOtp.otp,
       amount: enriched.amount,
       currency: enriched.currency || 'UGX',
       description: enriched.description,
@@ -279,7 +285,7 @@ export const processSinglePayment = async (paymentData: SinglePaymentDto, userId
       })(),
     };
 
-    console.log('API: Processing single payment:', processData);
+    console.log('API: Processing single payment:', { ...processData, otp: processData.otp ? '[redacted]' : undefined });
     console.log('API: Original payment data:', paymentData);
     console.log('API: Enriched payment data:', enriched);
     console.log('API: MNO Provider from frontend:', paymentData.mnoProvider);

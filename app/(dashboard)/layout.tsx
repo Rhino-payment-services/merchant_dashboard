@@ -4,6 +4,7 @@ import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
 import { useState, useEffect } from 'react';
 import MerchantAuthGuard from "@/components/auth/MerchantAuthGuard";
+import { MerchantPaymentOtpDialog } from "@/components/auth/MerchantPaymentOtpDialog";
 import { UserProfileProvider } from "./UserProfileProvider";
 import { startTokenRefresh, stopTokenRefresh } from "@/lib/utils/token-refresh";
 
@@ -49,6 +50,7 @@ export default function RootLayout({
   return (
     <MerchantAuthGuard>
       <UserProfileProvider>
+        <MerchantPaymentOtpDialog />
         <div className="w-full h-screen max-h-screen flex bg-gray-50 overflow-hidden min-h-0">
           {/* Sidebar */}
           <Sidebar 
