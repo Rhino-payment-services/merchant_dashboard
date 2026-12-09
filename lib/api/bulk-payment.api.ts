@@ -1,4 +1,5 @@
 import apiClient from './client'
+import { withMerchantPaymentOtp } from '@/components/auth/MerchantPaymentOtpDialog'
 import { validateTransaction, SinglePaymentDto } from './single-payment.api'
 import {
   applyValidatedBillArea,
@@ -279,8 +280,12 @@ export const processBulkTransactionAsync = async (
       }),
     )
 
-    const response = await apiClient.post('/transactions/bulk/async', {
+    const confirmed = await withMerchantPaymentOtp({
       ...request,
+      channel: request.channel || 'MERCHANT_PORTAL',
+    })
+    const response = await apiClient.post('/transactions/bulk/async', {
+      ...confirmed,
       transactions: enrichedTransactions,
     })
     return response.data

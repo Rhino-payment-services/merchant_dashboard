@@ -1,0 +1,137 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import apiClient from '@/lib/api/client'
+import { Button } from '@/components/ui/button'
+
+type Pending = {
+  resolve: (otp: string) => void
+  reject: (error: Error) => void
+}
+
+let openPrompt: ((pending: Pending) => void) | null = null
+
+const INBOUND_MODES = new Set(['MNO_TO_WALLET', 'WALLET_TOPUP_PULL'])
+
+/** Ask the signed-in merchant for a payment OTP. Cancelling rejects. */
+export function confirmMerchantPaymentOtp(): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!openPrompt) {
+      reject(new Error('Payment confirmation is not ready. Refresh the page and try again.'))
+      return
+    }
+    openPrompt({ resolve, reject })
+  })
+}
+
+/** Attach an OTP to a merchant debit. Top-ups that pull from a phone are skipped. */
+export async function withMerchantPaymentOtp<T extends Record<string, any>>(
+  data: T,
+): Promise<T> {
+  const mode = String(data.mode || data.transactionType || '')
+  if (INBOUND_MODES.has(mode) || data.otp) return data
+  const otp = await confirmMerchantPaymentOtp()
+  return { ...data, otp }
+}
+
+export function MerchantPaymentOtpDialog() {
+  const [pending, setPending] = useState<Pending | null>(null)
+  const [otp, setOtp] = useState('')
+  const [maskedPhone, setMaskedPhone] = useState('your phone')
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    openPrompt = (next) => {
+      setOtp('')
+      setError('')
+      setPending(next)
+    }
+    return () => {
+      openPrompt = null
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!pending) return
+    let cancelled = false
+    setSending(true)
+    apiClient
+      .post('/transactions/payment-otp')
+      .then((response) => {
+        if (cancelled) return
+        const masked = response.data?.maskedPhone
+        if (typeof masked === 'string' && masked) setMaskedPhone(masked)
+      })
+      .catch((err) => {
+        if (cancelled) return
+        const message =
+          err?.response?.data?.message ||
+          err?.message ||
+          'Could not send the OTP'
+        setError(Array.isArray(message) ? message.join(', ') : String(message))
+      })
+      .finally(() => {
+        if (!cancelled) setSending(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [pending])
+
+  if (!pending) return null
+
+  const close = (result?: string) => {
+    const current = pending
+    setPending(null)
+    setOtp('')
+    if (!current) return
+    if (result) current.resolve(result)
+    else current.reject(new Error('Payment cancelled'))
+  }
+
+  return (
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 px-4">
+      <form
+        className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl"
+        onSubmit={(event) => {
+          event.preventDefault()
+          const code = otp.replace(/\D/g, '')
+          if (!/^\d{4,8}$/.test(code)) {
+            setError('Enter the OTP from the SMS')
+            return
+          }
+          close(code)
+        }}
+      >
+        <h2 className="text-lg font-semibold text-slate-900">Confirm payment</h2>
+        <p className="mt-2 text-sm text-slate-600">
+          {sending
+            ? 'Sending a code to your phone…'
+            : `Enter the OTP sent to ${maskedPhone}. This confirms the payout and does not sign you out.`}
+        </p>
+        <input
+          autoFocus
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          value={otp}
+          onChange={(event) => {
+            setOtp(event.target.value)
+            setError('')
+          }}
+          className="mt-4 w-full rounded-lg border border-slate-300 px-3 py-2 text-lg tracking-widest"
+          placeholder="OTP"
+        />
+        {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}
+        <div className="mt-5 flex justify-end gap-2">
+          <Button type="button" variant="outline" onClick={() => close()}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={sending}>
+            Confirm
+          </Button>
+        </div>
+      </form>
+    </div>
+  )
+}

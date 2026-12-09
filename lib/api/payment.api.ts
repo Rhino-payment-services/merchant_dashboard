@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query"
 import axios from "axios"
 import apiClient from './client'
+import { withMerchantPaymentOtp } from '@/components/auth/MerchantPaymentOtpDialog'
 
 const validatePhoneNumber = async(data: any)=>{
     try {
@@ -231,7 +232,8 @@ export const processTransaction = async (data: any) => {
     console.log("=== PROCESS TRANSACTION (RDBS_CORE) DEBUG ===");
     console.log("Request Data:", data);
     
-    const response = await apiClient.post('/transactions/process', data);
+    const payload = await withMerchantPaymentOtp(data);
+    const response = await apiClient.post('/transactions/process', payload);
     console.log("Process Transaction Response:", response.data);
     return response.data;
   } catch (error: any) {
