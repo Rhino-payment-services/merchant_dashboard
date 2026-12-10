@@ -3,6 +3,13 @@
 import { useEffect, useState } from 'react'
 import apiClient from '@/lib/api/client'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 
 type Pending = {
   resolve: (otp: string) => void
@@ -93,58 +100,71 @@ export function MerchantPaymentOtpDialog() {
     else current.reject(new Error('Payment cancelled'))
   }
 
+  // Rendered as a Radix Dialog so it stacks above other Radix modals (e.g. the
+  // single-payment review dialog). A plain fixed <div> sits outside their focus
+  // trap and `pointer-events: none` body lock, which made the input unusable.
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 px-4">
-      <form
-        className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl"
-        onSubmit={(event) => {
+    <Dialog open onOpenChange={(open) => { if (!open) close() }}>
+      <DialogContent
+        className="z-[100] max-w-sm"
+        onInteractOutside={(event) => event.preventDefault()}
+        onOpenAutoFocus={(event) => {
           event.preventDefault()
-          const code = otp.replace(/\D/g, '')
-          if (!/^\d{4,8}$/.test(code)) {
-            setError('Enter the OTP from the SMS')
-            return
-          }
-          close(code)
+          document.getElementById('merchant-payment-otp-input')?.focus()
         }}
       >
-        <h2 className="text-lg font-semibold text-slate-900">Confirm payment</h2>
-        <p className="mt-2 text-sm text-slate-600">
-          {sending
-            ? 'Sending a code to your phone…'
-            : `Enter the OTP sent to ${maskedPhone}. This confirms the payout and does not sign you out.`}
-        </p>
-        <input
-          autoFocus
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          value={otp}
-          onChange={(event) => {
-            setOtp(event.target.value)
-            setError('')
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            const code = otp.replace(/\D/g, '')
+            if (!/^\d{4,8}$/.test(code)) {
+              setError('Enter the OTP from the SMS')
+              return
+            }
+            close(code)
           }}
-          className="mt-4 w-full rounded-lg border border-slate-300 px-3 py-2 text-lg tracking-widest"
-          placeholder="OTP"
-        />
-        {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}
-        <div className="mt-5 flex items-center justify-between gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={sending}
-            onClick={() => setSendNonce((n) => n + 1)}
-          >
-            Resend code
-          </Button>
-          <div className="flex gap-2">
-            <Button type="button" variant="outline" onClick={() => close()}>
-              Cancel
+        >
+          <DialogHeader>
+            <DialogTitle>Confirm payment</DialogTitle>
+            <DialogDescription>
+              {sending
+                ? 'Sending a code to your phone…'
+                : `Enter the OTP sent to ${maskedPhone}. This confirms the payout and does not sign you out.`}
+            </DialogDescription>
+          </DialogHeader>
+          <input
+            id="merchant-payment-otp-input"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            value={otp}
+            onChange={(event) => {
+              setOtp(event.target.value)
+              setError('')
+            }}
+            className="mt-4 w-full rounded-lg border border-slate-300 px-3 py-2 text-lg tracking-widest"
+            placeholder="OTP"
+          />
+          {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}
+          <div className="mt-5 flex items-center justify-between gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={sending}
+              onClick={() => setSendNonce((n) => n + 1)}
+            >
+              Resend code
             </Button>
-            <Button type="submit" disabled={sending}>
-              Confirm
-            </Button>
+            <div className="flex gap-2">
+              <Button type="button" variant="outline" onClick={() => close()}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={sending}>
+                Confirm
+              </Button>
+            </div>
           </div>
-        </div>
-      </form>
-    </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   )
 }
