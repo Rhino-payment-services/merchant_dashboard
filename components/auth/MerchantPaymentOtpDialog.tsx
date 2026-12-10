@@ -40,11 +40,13 @@ export function MerchantPaymentOtpDialog() {
   const [maskedPhone, setMaskedPhone] = useState('your phone')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
+  const [sendNonce, setSendNonce] = useState(0)
 
   useEffect(() => {
     openPrompt = (next) => {
       setOtp('')
       setError('')
+      setSendNonce(0)
       setPending(next)
     }
     return () => {
@@ -56,6 +58,7 @@ export function MerchantPaymentOtpDialog() {
     if (!pending) return
     let cancelled = false
     setSending(true)
+    setError('')
     apiClient
       .post('/transactions/payment-otp')
       .then((response) => {
@@ -77,7 +80,7 @@ export function MerchantPaymentOtpDialog() {
     return () => {
       cancelled = true
     }
-  }, [pending])
+  }, [pending, sendNonce])
 
   if (!pending) return null
 
@@ -123,13 +126,23 @@ export function MerchantPaymentOtpDialog() {
           placeholder="OTP"
         />
         {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}
-        <div className="mt-5 flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={() => close()}>
-            Cancel
+        <div className="mt-5 flex items-center justify-between gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={sending}
+            onClick={() => setSendNonce((n) => n + 1)}
+          >
+            Resend code
           </Button>
-          <Button type="submit" disabled={sending}>
-            Confirm
-          </Button>
+          <div className="flex gap-2">
+            <Button type="button" variant="outline" onClick={() => close()}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={sending}>
+              Confirm
+            </Button>
+          </div>
         </div>
       </form>
     </div>
